@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Distributed Task Queue</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="shell topbar">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">≋</span> Task Queue</a>
+    <span id="connection" class="connection" role="status">Connecting</span>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><h1>Distributed Task Queue</h1><p>Build a batch, watch workers claim tasks, and inspect results as they finish.</p></div>
+      <a href="#compose" class="outline">Build a batch <span aria-hidden="true">↓</span></a>
+    </section>
+    <section id="metrics" class="metrics" aria-label="Live queue totals"></section>
+    <section class="panel topology" aria-labelledby="topology-title">
+      <div class="panel-title room"><div><h2 id="topology-title">Live execution</h2><p class="muted">Task flow across the broker and worker pool</p></div><span id="worker-summary" class="muted"></span></div>
+      <div id="capacity" class="capacity" aria-label="Worker capacity"></div>
+      <div id="topology-flow" class="topology-flow">
+        <div id="queue-node" class="node queue">
+          <h3>Task queue</h3><p class="muted" id="queue-summary">Waiting for broker data</p>
+          <div id="live-queue" class="queue-items"></div>
+        </div>
+        <div class="connector" aria-hidden="true"><span>⇄</span></div>
+        <div id="broker-node" class="node broker"><h3>Broker</h3><p class="muted">gRPC · SQLite</p><p id="broker-activity" class="broker-activity">Waiting for activity</p></div>
+        <div class="connector" aria-hidden="true"><span>⇄</span></div>
+        <div id="workers" class="workers"><p class="muted">Waiting for worker data.</p></div>
+        <div id="flights" class="flights" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="workspace" id="compose" aria-label="Create a batch">
+      <div class="panel">
+        <div class="panel-title"><h2 id="compose-title">Add a task</h2></div>
+        <form id="task-form">
+          <label for="task-type">Task type</label><select id="task-type" required disabled></select>
+          <label id="arguments-label" for="arguments">Arguments</label>
+          <textarea id="arguments" rows="3" spellcheck="false" aria-describedby="input-help" disabled></textarea>
+          <p id="input-help" class="muted"></p>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="outline" id="submit-button" type="submit" disabled>Add to pending</button>
+            <button type="button" id="cancel-edit" class="text-button" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel draft-panel">
+        <div class="panel-title"><h2>Pending batch</h2><span id="draft-count" class="muted"></span></div>
+        <ol id="drafts" class="drafts"></ol>
+        <p id="broker-notice" class="muted" role="status" hidden></p>
+        <button id="move-drafts" type="button" class="outline" hidden>Move drafts to updated dashboard</button>
+        <p id="batch-message" class="error" role="status" hidden></p>
+        <div class="draft-footer"><span class="muted">Tasks are submitted together.</span><button class="primary" type="button" id="start-execution" disabled>Start Execution</button></div>
+      </div>
+    </section>
+    <section class="panel results-panel" aria-labelledby="results-title">
+      <div class="panel-title room"><div><h2 id="results-title">Batch results</h2><p id="batch-description" class="muted">Start a batch to follow each task here.</p></div>
+        <dl class="batch-metrics">
+          <div><dt>Execution time</dt><dd id="batch-time">—</dd></div>
+          <div><dt>Throughput</dt><dd id="batch-throughput">—</dd></div>
+        </dl>
+      </div>
+      <div id="batch-results" class="result-grid"></div>
+    </section>
+    <div class="workspace lower">
+      <section class="panel" id="task-history" aria-labelledby="tasks-title">
+        <div class="panel-title"><h2 id="tasks-title">Task history</h2><span id="page-number" class="muted"></span></div>
+        <div id="worker-filter" class="form-actions" hidden><p id="worker-filter-label" class="muted"></p><button id="clear-worker-filter" type="button" class="text-button">Clear filter</button></div>
+        <div class="table-scroll">
+          <table><thead><tr><th scope="col">Task</th><th scope="col">State</th><th scope="col">Attempts</th><th scope="col">Submitted</th></tr></thead>
+            <tbody id="tasks"><tr><td colspan="4">Waiting for task data.</td></tr></tbody></table>
+        </div>
+        <nav class="pages" aria-label="Task pages"><button type="button" id="previous" disabled>Previous</button><button type="button" id="next" disabled>Next</button></nav>
+      </section>
+      <section class="panel" aria-labelledby="events-title">
+        <div class="panel-title"><h2 id="events-title">Recent activity</h2></div><ol id="events" class="events"></ol>
+      </section>
+      <section id="task-detail" class="panel" aria-labelledby="detail-title" hidden>
+        <div class="panel-title">
+          <h2 id="detail-title">Task details</h2>
+          <div class="form-actions"><span id="detail-state"></span><button id="close-detail" type="button" class="text-button">Close</button></div>
+        </div>
+        <div id="detail-body"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
+

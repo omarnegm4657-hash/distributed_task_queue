@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "course-distributed-task-queue"
+version = "1.0.0"
+description = "A durable pull-based distributed task queue"
+requires-python = ">=3.11"
+dependencies = [
+    "grpcio==1.86.0",
+    "protobuf==7.36.2",
+    "fastapi==0.165.2",
+    "uvicorn==0.56.0",
+]
+
+[project.optional-dependencies]
+dev = ["grpcio-tools==1.86.0", "pytest==9.2.0", "playwright==1.65.3"]
+
+[project.scripts]
+taskqueue = "taskqueue.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["taskqueue*"]
+
+[tool.setuptools.package-data]
+taskqueue = ["proto/*.proto", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

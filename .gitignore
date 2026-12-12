@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.taskqueue/
+build/
+dist/
+
+# Locally generated reports and presentation files
+verification/*.xml
+*.pptx

@@ -1,0 +1,26 @@
+{
+  "placement": "one physical Windows host using its non-loopback IPv4 interface",
+  "transport": "gRPC over the broker LAN address",
+  "physical_multi_host_verified": false,
+  "worker_count": 2,
+  "results": [
+    {
+      "task": "sum_numbers",
+      "worker": "lan-sum",
+      "state": "succeeded",
+      "result": {
+        "count": 2,
+        "sum": 7
+      }
+    },
+    {
+      "task": "word_count",
+      "worker": "lan-text",
+      "state": "succeeded",
+      "result": {
+        "characters": 10,
+        "words": 2
+      }
+    }
+  ]
+}

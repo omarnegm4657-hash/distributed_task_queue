@@ -1,0 +1,59 @@
+syntax = "proto3";
+package taskqueue.v1;
+
+service TaskBroker {
+  rpc Heartbeat(Worker) returns (Acknowledgement);
+  rpc ClaimTask(ClaimRequest) returns (ClaimResponse);
+  rpc RenewLease(AttemptRequest) returns (Acknowledgement);
+  rpc ReportResult(ResultRequest) returns (Acknowledgement);
+}
+
+message Worker {
+  string session = 1;
+  string name = 2;
+  repeated string handlers = 3;
+  uint32 slots = 4;
+  bool draining = 5;
+}
+message ClaimRequest {
+  string session = 1;
+  uint32 slot = 2;
+  string request_id = 3;
+}
+message ClaimResponse {
+  string task_id = 1;
+  string handler = 2;
+  bytes args_json = 3;
+  string token = 4;
+  uint32 attempt = 5;
+  double remaining_seconds = 6;
+}
+message AttemptRequest {
+  string session = 1;
+  string token = 2;
+}
+message ResultRequest {
+  string session = 1;
+  string token = 2;
+  enum Outcome {
+    OUTCOME_UNSPECIFIED = 0;
+    SUCCESS = 1;
+    RETRYABLE_ERROR = 2;
+    PERMANENT_ERROR = 3;
+  }
+  Outcome outcome = 3;
+  bytes result_json = 4;
+  string error = 5;
+}
+message Acknowledgement {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    ACCEPTED = 1;
+    STALE = 2;
+    CONFLICT = 3;
+  }
+  Status status = 1;
+  double remaining_seconds = 2;
+  double renew_seconds = 3;
+}
+
